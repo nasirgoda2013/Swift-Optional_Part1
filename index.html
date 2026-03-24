@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Swift Optionals — Interactive Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+/* ═══════════════════════════════════════════
+   ROOT VARIABLES
+═══════════════════════════════════════════ */
+:root {
+  --bg:           #0a0c10;
+  --bg2:          #0e1118;
+  --bg3:          #13161f;
+  --surface:      #181c27;
+  --surface2:     #1e2333;
+  --border:       #252a3a;
+  --border2:      #2e3650;
+
+  --text:         #e8eaf0;
+  --text-dim:     #8892aa;
+  --text-faint:   #4a5270;
+
+  --swift:        #f05138;
+  --swift-glow:   rgba(240,81,56,.25);
+  --blue:         #4f9cf9;
+  --blue-dim:     rgba(79,156,249,.15);
+  --green:        #3dd68c;
+  --green-dim:    rgba(61,214,140,.12);
+  --amber:        #f5c842;
+  --amber-dim:    rgba(245,200,66,.12);
+  --purple:       #c792ea;
+  --purple-dim:   rgba(199,146,234,.12);
+  --red:          #f47067;
+  --red-dim:      rgba(244,112,103,.12);
+  --teal:         #42c4c4;
+  --teal-dim:     rgba(66,196,196,.12);
+
+  /* Syntax Colors */
+  --syn-keyword:  #c792ea;
+  --syn-type:     #82aaff;
+  --syn-string:   #c3e88d;
+  --syn-number:   #f78c6c;
+  --syn-comment:  #546e7a;
+  --syn-fn:       #82aaff;
+  --syn-var:      #e8eaf0;
+  --syn-nil:      #f47067;
+  --syn-op:       #89ddff;
+  --syn-bracket:  #ffcb6b;
+  --syn-label:    #4ec9b0;
+
+  --radius:       12px;
+  --radius-lg:    18px;
+  --radius-xl:    24px;
+
+  --font-mono:    'JetBrains Mono', monospace;
+  --font-ui:      'Outfit', sans-serif;
+
+  --transition:   .25s cubic-bezier(.4,0,.2,1);
+}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════
+   ANIMATED BACKGROUND
+═══════════════════════════════════════════ */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(79,156,249,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,156,249,.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: gridDrift 60s linear infinite;
+}
+@keyframes gridDrift {
+  0%   { background-position: 0 0; }
+  100% { background-position: 48px 48px; }
+}
+
+.bg-blobs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: .12;
+  animation: blobDrift linear infinite;
+}
+.blob-1 { width: 600px; height: 600px; background: var(--swift);  top: -200px; right: -100px; animation-duration: 25s; }
+.blob-2 { width: 500px; height: 500px; background: var(--blue);   bottom: -150px; left: -100px; animation-duration: 30s; animation-delay: -10s; }
+.blob-3 { width: 400px; height: 400px; background: var(--purple); top: 40%; left: 30%;  animation-duration: 20s; animation-delay: -5s; opacity: .07; }
+
+@keyframes blobDrift {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33%      { transform: translate(40px,-30px) scale(1.05); }
+  66%      { transform: translate(-20px,40px) scale(.95); }
+}
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════ */
+.page-wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 24px 120px;
+}
+
+/* ═══════════════════════════════════════════
+   HERO HEADER
+═══════════════════════════════════════════ */
+.hero {
+  padding: 80px 0 64px;
+  text-align: center;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--swift);
+  letter-spacing: .04em;
+  margin-bottom: 28px;
+  animation: fadeInDown .6s ease both;
+}
+.hero-badge svg { width: 16px; height: 16px; }
+
+.hero-title {
+  font-size: clamp(42px, 7vw, 76px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -.03em;
+  margin-bottom: 20px;
+  animation: fadeInDown .7s .1s ease both;
+}
+.hero-title .word-swift {
+  color: var(--swift);
+  text-shadow: 0 0 60px var(--swift-glow);
+}
+.hero-title .word-opt {
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 18px;
+  color: var(--text-dim);
+  max-width: 540px;
+  margin: 0 auto 40px;
+  font-weight: 400;
+  animation: fadeInDown .7s .2s ease both;
+}
+
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  animation: fadeInDown .7s .3s ease both;
+}
+.stat { text-align: center; }
+.stat-n { font-size: 28px; font-weight: 800; color: var(--text); }
+.stat-l { font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════
+   SECTION TITLES
+═══════════════════════════════════════════ */
+.section { margin-bottom: 72px; }
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.section-label.visible { opacity: 1; transform: translateX(0); }
+
+.section-num {
+  width: 36px; height: 36px;
+  background: var(--swift);
+  border-radius: 10px;
+  display: grid; place-items: center;
+  font-size: 14px; font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+}
+.section-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--text);
+}
+.section-title span { color: var(--swift); }
+
+/* ═══════════════════════════════════════════
+   CONCEPT CARDS
+═══════════════════════════════════════════ */
+.concept-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  margin-bottom: 16px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .5s ease, transform .5s ease, border-color .25s, box-shadow .25s;
+}
+.concept-card.visible { opacity: 1; transform: translateY(0); }
+.concept-card:hover {
+  border-color: var(--border2);
+  box-shadow: 0 8px 40px rgba(0,0,0,.4);
+}
+
+.card-icon { font-size: 28px; margin-bottom: 12px; }
+.card-title {
+  font-size: 18px; font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.card-body { font-size: 15px; color: var(--text-dim); }
+.card-body strong { color: var(--text); font-weight: 600; }
+
+/* Colored left border variants */
+.card-blue  { border-left: 3px solid var(--blue); }
+.card-green { border-left: 3px solid var(--green); }
+.card-amber { border-left: 3px solid var(--amber); }
+.card-red   { border-left: 3px solid var(--red); }
+.card-purple{ border-left: 3px solid var(--purple); }
+.card-teal  { border-left: 3px solid var(--teal); }
+
+/* ═══════════════════════════════════════════
+   ANALOGY BOX
+═══════════════════════════════════════════ */
+.analogy {
+  background: linear-gradient(135deg, rgba(240,81,56,.08), rgba(79,156,249,.05));
+  border: 1px solid rgba(240,81,56,.25);
+  border-radius: var(--radius-lg);
+  padding: 28px 32px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.analogy-icon { font-size: 36px; flex-shrink: 0; }
+.analogy-text h4 { font-size: 15px; font-weight: 700; color: var(--swift); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.analogy-text p  { font-size: 15px; color: var(--text-dim); }
+.analogy-text p strong { color: var(--text); }
+
+/* ═══════════════════════════════════════════
+   CODE BLOCK
+═══════════════════════════════════════════ */
+.code-block {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 16px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .5s ease, transform .5s ease, border-color .25s, box-shadow .25s;
+  position: relative;
+}
+.code-block.visible { opacity: 1; transform: translateY(0); }
+.code-block:hover {
+  border-color: var(--border2);
+  box-shadow: 0 8px 48px rgba(0,0,0,.5);
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.code-dots { display: flex; gap: 7px; }
+.dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+}
+.dot-r { background: #ff5f57; }
+.dot-y { background: #febc2e; }
+.dot-g { background: #28c840; }
+
+.code-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+.copy-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: flex; align-items: center; gap: 6px;
+}
+.copy-btn:hover { background: var(--border2); color: var(--text); }
+.copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+.code-body {
+  padding: 24px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-x: auto;
+}
+/* ── Syntax colors ── */
+.kw  { color: var(--syn-keyword); }
+.ty  { color: var(--syn-type); }
+.st  { color: var(--syn-string); }
+.nm  { color: var(--syn-number); }
+.cm  { color: var(--syn-comment); font-style: italic; }
+.fn  { color: var(--syn-fn); }
+.ni  { color: var(--syn-nil); }
+.op  { color: var(--syn-op); }
+.br  { color: var(--syn-bracket); }
+.lb  { color: var(--syn-label); }
+.vr  { color: var(--syn-var); }
+
+.code-line { display: block; }
+.code-line-hl {
+  background: rgba(79,156,249,.06);
+  border-left: 2px solid var(--blue);
+  margin: 0 -24px;
+  padding: 0 24px 0 22px;
+  display: block;
+}
+
+/* ═══════════════════════════════════════════
+   OUTPUT BOX
+═══════════════════════════════════════════ */
+.output-box {
+  background: #020406;
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  padding: 16px 24px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--green);
+}
+.output-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+.output-line { display: flex; align-items: center; gap: 10px; }
+.output-line::before {
+  content: '▶';
+  color: var(--green);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.output-line.warn { color: var(--amber); }
+.output-line.warn::before { content: '⚠'; color: var(--amber); }
+.output-line.err  { color: var(--red); }
+.output-line.err::before  { content: '✗'; color: var(--red); }
+
+/* ═══════════════════════════════════════════
+   INTERACTIVE PLAYGROUND
+═══════════════════════════════════════════ */
+.playground {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.playground-header {
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.playground-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex; align-items: center; gap: 10px;
+}
+.pg-tag {
+  background: var(--swift);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 5px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.playground-body { padding: 28px; }
+
+.pg-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.pg-field { display: flex; flex-direction: column; gap: 8px; }
+.pg-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.pg-input {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: 12px 16px;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  width: 100%;
+}
+.pg-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(79,156,249,.15);
+}
+
+.pg-run {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, var(--swift), #d03020);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 14px;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  letter-spacing: .02em;
+}
+.pg-run:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--swift-glow); }
+.pg-run:active { transform: translateY(0); }
+
+.pg-output {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  min-height: 100px;
+  position: relative;
+  overflow: hidden;
+}
+.pg-output-line {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 4px 0;
+  opacity: 0;
+  transform: translateX(-10px);
+  animation: lineAppear .3s ease forwards;
+}
+@keyframes lineAppear {
+  to { opacity: 1; transform: translateX(0); }
+}
+.pg-output-line .icon { font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+.pg-output-line.success .msg { color: var(--green); }
+.pg-output-line.warning .msg { color: var(--amber); }
+.pg-output-line.info    .msg { color: var(--blue); }
+.pg-output-line.error   .msg { color: var(--red); }
+
+/* ═══════════════════════════════════════════
+   CONFUSION SPOTLIGHT
+═══════════════════════════════════════════ */
+.confusion-banner {
+  background: linear-gradient(135deg, rgba(244,112,103,.1), rgba(245,200,66,.07));
+  border: 1px solid rgba(244,112,103,.35);
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.confusion-banner::before {
+  content: '⚠';
+  position: absolute;
+  right: 24px; top: 24px;
+  font-size: 56px;
+  opacity: .06;
+}
+.confusion-tag {
+  display: inline-block;
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: 4px 12px;
+  border-radius: 100px;
+  margin-bottom: 14px;
+}
+.confusion-banner h3 {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 10px;
+  letter-spacing: -.01em;
+}
+.confusion-banner p { font-size: 15px; color: var(--text-dim); }
+
+/* Compare side-by-side */
+.compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.compare-col { display: flex; flex-direction: column; }
+.compare-label {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: 8px;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.compare-label.bad  { background: rgba(244,112,103,.2); color: var(--red); }
+.compare-label.good { background: rgba(61,214,140,.15); color: var(--green); }
+.compare-col .code-block { border-radius: 0 0 var(--radius-lg) var(--radius-lg); margin: 0; }
+
+/* ═══════════════════════════════════════════
+   QUIZ
+═══════════════════════════════════════════ */
+.quiz-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.quiz-header {
+  background: linear-gradient(135deg, rgba(240,81,56,.15), rgba(79,156,249,.08));
+  border-bottom: 1px solid var(--border);
+  padding: 20px 28px;
+  display: flex; align-items: center; gap: 14px;
+}
+.quiz-icon { font-size: 28px; }
+.quiz-header h3 { font-size: 20px; font-weight: 800; }
+.quiz-header p  { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+
+.quiz-body { padding: 28px; }
+
+.quiz-question {
+  display: none;
+}
+.quiz-question.active { display: block; }
+
+.q-num {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--swift);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 12px;
+}
+.q-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 20px;
+  line-height: 1.4;
+}
+.q-code {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  margin-bottom: 24px;
+  line-height: 1.8;
+}
+
+.q-options { display: flex; flex-direction: column; gap: 10px; }
+.q-option {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: flex; align-items: center; gap: 12px;
+  text-align: left;
+  color: var(--text-dim);
+}
+.q-option:hover:not(.locked) {
+  border-color: var(--border2);
+  background: var(--surface2);
+  color: var(--text);
+  transform: translateX(4px);
+}
+.q-option.correct {
+  border-color: var(--green);
+  background: var(--green-dim);
+  color: var(--green);
+}
+.q-option.wrong {
+  border-color: var(--red);
+  background: var(--red-dim);
+  color: var(--red);
+}
+.q-option .opt-letter {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--surface2);
+  display: grid; place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: all var(--transition);
+}
+.q-option.correct .opt-letter { background: var(--green); color: #000; }
+.q-option.wrong   .opt-letter { background: var(--red);   color: #fff; }
+
+.q-explanation {
+  margin-top: 20px;
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  display: none;
+}
+.q-explanation.show { display: block; }
+.q-explanation.correct { background: var(--green-dim); border: 1px solid rgba(61,214,140,.3); color: var(--green); }
+.q-explanation.wrong   { background: var(--red-dim);   border: 1px solid rgba(244,112,103,.3); color: var(--text-dim); }
+.q-explanation strong  { color: var(--text); }
+
+.quiz-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.quiz-progress { font-size: 13px; color: var(--text-faint); }
+.quiz-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: flex; align-items: center; gap: 6px;
+}
+.quiz-btn:hover { background: var(--border2); }
+.quiz-btn.primary {
+  background: linear-gradient(135deg, var(--swift), #d03020);
+  border-color: transparent;
+  color: #fff;
+}
+.quiz-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--swift-glow); }
+.quiz-btn:disabled { opacity: .3; cursor: not-allowed; pointer-events: none; }
+
+/* Quiz Result */
+.quiz-result {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+}
+.quiz-result.show { display: block; }
+.result-emoji { font-size: 72px; margin-bottom: 16px; }
+.result-title { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+.result-score { font-size: 54px; font-weight: 900; margin: 20px 0; }
+.result-score span { font-size: 22px; color: var(--text-dim); font-weight: 400; }
+.result-msg { font-size: 16px; color: var(--text-dim); margin-bottom: 28px; }
+.quiz-restart {
+  background: linear-gradient(135deg, var(--swift), #d03020);
+  border: none;
+  border-radius: var(--radius);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  padding: 14px 32px;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.quiz-restart:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--swift-glow); }
+
+/* ═══════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════ */
+.progress-track {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--swift), var(--blue));
+  border-radius: 2px;
+  transition: width .4s ease;
+}
+
+/* ═══════════════════════════════════════════
+   TOC SIDEBAR (sticky)
+═══════════════════════════════════════════ */
+.toc {
+  position: fixed;
+  right: max(24px, calc(50% - 560px));
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 10;
+}
+.toc-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border2);
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+}
+.toc-dot::before {
+  content: attr(data-label);
+  position: absolute;
+  right: 18px;
+  top: 50%; transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  padding: 4px 10px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+.toc-dot:hover::before { opacity: 1; }
+.toc-dot:hover, .toc-dot.active { background: var(--swift); transform: scale(1.5); }
+@media(max-width:1180px) { .toc { display: none; } }
+
+/* ═══════════════════════════════════════════
+   DIVIDER
+═══════════════════════════════════════════ */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 64px 0;
+}
+
+/* ═══════════════════════════════════════════
+   CHEAT SHEET
+═══════════════════════════════════════════ */
+.cheat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.cheat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.cheat-card.visible { opacity: 1; transform: translateY(0); }
+.cheat-card:hover { border-color: var(--border2); }
+.cheat-card-head {
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.cheat-card-head.blue   { background: var(--blue-dim);   color: var(--blue); }
+.cheat-card-head.green  { background: var(--green-dim);  color: var(--green); }
+.cheat-card-head.purple { background: var(--purple-dim); color: var(--purple); }
+.cheat-card-head.amber  { background: var(--amber-dim);  color: var(--amber); }
+.cheat-body {
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 2;
+  color: var(--text-dim);
+}
+
+/* ═══════════════════════════════════════════
+   PILL TAGS
+═══════════════════════════════════════════ */
+.pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0 2px;
+}
+.pill-blue   { background: var(--blue-dim);   color: var(--blue); }
+.pill-green  { background: var(--green-dim);  color: var(--green); }
+.pill-red    { background: var(--red-dim);    color: var(--red); }
+.pill-amber  { background: var(--amber-dim);  color: var(--amber); }
+.pill-purple { background: var(--purple-dim); color: var(--purple); }
+
+/* ═══════════════════════════════════════════
+   FLOATING BACK TO TOP
+═══════════════════════════════════════════ */
+.fab {
+  position: fixed;
+  bottom: 32px; right: 32px;
+  width: 48px; height: 48px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--text-dim);
+  transition: all var(--transition);
+  z-index: 100;
+  opacity: 0;
+  transform: translateY(20px);
+  box-shadow: 0 4px 24px rgba(0,0,0,.4);
+}
+.fab.show { opacity: 1; transform: translateY(0); }
+.fab:hover { background: var(--swift); color: #fff; border-color: var(--swift); }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media(max-width:640px) {
+  .pg-controls { grid-template-columns: 1fr; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .hero-stats { gap: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND LAYERS -->
+<div class="bg-grid"></div>
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<!-- TOC DOTS -->
+<nav class="toc" id="toc">
+  <div class="toc-dot" data-label="Introduction"   data-section="s1"></div>
+  <div class="toc-dot" data-label="Declaring"       data-section="s2"></div>
+  <div class="toc-dot" data-label="if let Examples" data-section="s3"></div>
+  <div class="toc-dot" data-label="⚠ Confusion"     data-section="s4"></div>
+  <div class="toc-dot" data-label="Playground"      data-section="s5"></div>
+  <div class="toc-dot" data-label="Quiz"            data-section="s6"></div>
+  <div class="toc-dot" data-label="Cheat Sheet"     data-section="s7"></div>
+</nav>
+
+<!-- BACK TO TOP -->
+<div class="fab" id="fab" onclick="scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<div class="page-wrap">
+
+  <!-- ══════════════ HERO ══════════════ -->
+  <header class="hero">
+    <div class="hero-badge">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.58 4.42L9.71 13.3l-3.29-3.3-1.42 1.42 4.71 4.7 10.29-10.29-1.42-1.41z"/></svg>
+      Swift Language · Beginner Guide
+    </div>
+    <h1 class="hero-title">
+      <span class="word-swift">Swift</span><br>
+      <span class="word-opt">Optionals</span>
+    </h1>
+    <p class="hero-sub">
+      Everything a beginner needs to understand optionals and how to use
+      <code style="background:var(--surface);padding:2px 8px;border-radius:6px;font-family:var(--font-mono);color:var(--blue)">if let</code>
+      safely — with interactive examples and a quiz.
+    </p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-n">5</div><div class="stat-l">Code Examples</div></div>
+      <div class="stat"><div class="stat-n">1</div><div class="stat-l">Playground</div></div>
+      <div class="stat"><div class="stat-n">5</div><div class="stat-l">Quiz Questions</div></div>
+    </div>
+  </header>
+
+  <!-- ══════════════ S1: WHAT IS AN OPTIONAL? ══════════════ -->
+  <section class="section" id="s1">
+    <div class="section-label">
+      <div class="section-num">1</div>
+      <h2 class="section-title">What is an <span>Optional</span>?</h2>
+    </div>
+
+    <div class="analogy concept-card" style="margin-bottom:16px;">
+      <div class="analogy-icon">📦</div>
+      <div class="analogy-text">
+        <h4>Real-Life Analogy</h4>
+        <p>
+          Imagine a <strong>delivery box</strong>. The box <em>might</em> have a gift inside,
+          or it might be <strong>completely empty</strong>. An optional in Swift is like that box —
+          it either holds a value, or holds <strong>nothing (nil)</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div class="concept-card card-blue">
+      <div class="card-icon">🔵</div>
+      <div class="card-title">Regular Variable</div>
+      <div class="card-body">
+        A regular variable <strong>must always have a value</strong>. Swift will give you an error
+        if you declare it without giving it something.
+        Example: <code style="color:var(--syn-string)">var name: String = "Ali"</code>
+      </div>
+    </div>
+
+    <div class="concept-card card-amber">
+      <div class="card-icon">❓</div>
+      <div class="card-title">Optional Variable</div>
+      <div class="card-body">
+        An optional variable <strong>might have a value, or might have nil</strong>.
+        We add a <strong><code style="color:var(--amber)">?</code></strong> after the type to say
+        "this is optional." Example: <code style="color:var(--syn-string)">var name: String?</code>
+      </div>
+    </div>
+
+    <div class="concept-card card-red">
+      <div class="card-icon">🚫</div>
+      <div class="card-title">nil — "Nothing"</div>
+      <div class="card-body">
+        <code style="color:var(--red)">nil</code> is a special keyword in Swift.
+        It means <strong>no value</strong> — not zero, not empty string, not anything.
+        Only optional variables can hold <code style="color:var(--red)">nil</code>.
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════ S2: DECLARING ══════════════ -->
+  <section class="section" id="s2">
+    <div class="section-label">
+      <div class="section-num">2</div>
+      <h2 class="section-title">Declaring <span>Optionals</span></h2>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span class="code-title">declaring_optionals.swift</span>
+        <button class="copy-btn" onclick="copyCode(this)">⎘ Copy</button>
+      </div>
+      <div class="code-body">
+<span class="code-line cm">// ── Regular variables: MUST have a value ──────────────</span>
+<span class="code-line"><span class="kw">var</span> <span class="vr">studentName</span><span class="op">:</span> <span class="ty">String</span> <span class="op">=</span> <span class="st">"Ali"</span>      <span class="cm">// ✅ OK</span></span>
+<span class="code-line"><span class="kw">var</span> <span class="vr">score</span><span class="op">:</span> <span class="ty">Int</span> <span class="op">=</span> <span class="nm">95</span>                   <span class="cm">// ✅ OK</span></span>
+<span class="code-line"> </span>
+<span class="code-line cm">// ── Optional variables: MAY be nil ────────────────────</span>
+<span class="code-line"><span class="kw">var</span> <span class="vr">middleName</span><span class="op">:</span> <span class="ty">String?</span>                 <span class="cm">// ✅ starts as nil</span></span>
+<span class="code-line"><span class="kw">var</span> <span class="vr">phoneNumber</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="st">"050-1234"</span>  <span class="cm">// ✅ has a value</span></span>
+<span class="code-line"><span class="kw">var</span> <span class="vr">age</span><span class="op">:</span> <span class="ty">Int?</span> <span class="op">=</span> <span class="ni">nil</span>                   <span class="cm">// ✅ explicitly nil</span></span>
+<span class="code-line"> </span>
+<span class="code-line cm">// ── Optional constants ─────────────────────────────────</span>
+<span class="code-line"><span class="kw">let</span> <span class="vr">email</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="st">"ali@school.ae"</span>   <span class="cm">// ✅ optional let</span></span>
+<span class="code-line"><span class="kw">let</span> <span class="vr">grade</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="ni">nil</span>              <span class="cm">// ✅ nil constant</span></span>
+      </div>
+    </div>
+
+    <div class="concept-card card-purple" style="margin-top:16px;">
+      <div class="card-icon">💡</div>
+      <div class="card-title">Key Rule: Only Optionals Can Hold nil</div>
+      <div class="card-body">
+        <span class="pill pill-red">var name: String = nil</span> — ❌ ERROR! Regular String cannot be nil.<br><br>
+        <span class="pill pill-green">var name: String? = nil</span> — ✅ Correct! String? is optional, so nil is allowed.
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════ S3: IF LET EXAMPLES ══════════════ -->
+  <section class="section" id="s3">
+    <div class="section-label">
+      <div class="section-num">3</div>
+      <h2 class="section-title"><span>if let</span> — Safe Unwrapping</h2>
+    </div>
+
+    <div class="concept-card card-green" style="margin-bottom:24px;">
+      <div class="card-icon">🔓</div>
+      <div class="card-title">What does "unwrap" mean?</div>
+      <div class="card-body">
+        When a value is inside an optional, Swift "wraps" it like a present in a box.
+        Before you can <em>use</em> the value, you must <strong>unwrap the box</strong>.
+        <code style="color:var(--green)">if let</code> is the safe way to open the box and check if something is inside.
+      </div>
+    </div>
+
+    <!-- Example 1 -->
+    <p style="color:var(--text-dim);font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:10px;">EXAMPLE 1 — Basic if let with a String</p>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span class="code-title">example1_basic.swift</span>
+        <button class="copy-btn" onclick="copyCode(this)">⎘ Copy</button>
+      </div>
+      <div class="code-body">
+<span class="code-line"><span class="kw">var</span> <span class="vr">userName</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="st">"Sara"</span></span>
+<span class="code-line"> </span>
+<span class="code-line cm">// if let checks: does userName have a value?</span>
+<span class="code-line-hl"><span class="kw">if</span> <span class="kw">let</span> <span class="vr">name</span> <span class="op">=</span> <span class="vr">userName</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="cm">// ✅ Only runs if userName is NOT nil</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="st">"Hello, \(name)!"</span><span class="br">)</span>    <span class="cm">// name is safely unwrapped</span></span>
+<span class="code-line"><span class="br">}</span> <span class="kw">else</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="cm">// ⚠️ Runs if userName IS nil</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="st">"No name found"</span><span class="br">)</span></span>
+<span class="code-line"><span class="br">}</span></span>
+      </div>
+    </div>
+    <div class="output-box" style="border-radius: 0 0 var(--radius-lg) var(--radius-lg); margin-bottom:32px;">
+      <div class="output-label">Console Output</div>
+      <div class="output-line">Hello, Sara!</div>
+    </div>
+
+    <!-- Example 2 -->
+    <p style="color:var(--text-dim);font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:10px;">EXAMPLE 2 — if let when value IS nil</p>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span class="code-title">example2_nil.swift</span>
+        <button class="copy-btn" onclick="copyCode(this)">⎘ Copy</button>
+      </div>
+      <div class="code-body">
+<span class="code-line"><span class="kw">var</span> <span class="vr">middleName</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="ni">nil</span>     <span class="cm">// no middle name</span></span>
+<span class="code-line"> </span>
+<span class="code-line-hl"><span class="kw">if</span> <span class="kw">let</span> <span class="vr">safeName</span> <span class="op">=</span> <span class="vr">middleName</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="st">"Middle name: \(safeName)"</span><span class="br">)</span>   <span class="cm">// ← skipped!</span></span>
+<span class="code-line"><span class="br">}</span> <span class="kw">else</span> <span class="br">{</span></span>
+<span class="code-line-hl">    <span class="fn">print</span><span class="br">(</span><span class="st">"No middle name"</span><span class="br">)</span>              <span class="cm">// ← this runs</span></span>
+<span class="code-line"><span class="br">}</span></span>
+      </div>
+    </div>
+    <div class="output-box" style="border-radius: 0 0 var(--radius-lg) var(--radius-lg); margin-bottom:32px;">
+      <div class="output-label">Console Output</div>
+      <div class="output-line">No middle name</div>
+    </div>
+
+    <!-- Example 3 -->
+    <p style="color:var(--text-dim);font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:10px;">EXAMPLE 3 — if let with Int (number)</p>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span class="code-title">example3_int.swift</span>
+        <button class="copy-btn" onclick="copyCode(this)">⎘ Copy</button>
+      </div>
+      <div class="code-body">
+<span class="code-line"><span class="kw">var</span> <span class="vr">testScore</span><span class="op">:</span> <span class="ty">Int?</span> <span class="op">=</span> <span class="nm">88</span></span>
+<span class="code-line"> </span>
+<span class="code-line-hl"><span class="kw">if</span> <span class="kw">let</span> <span class="vr">score</span> <span class="op">=</span> <span class="vr">testScore</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="st">"Your score is: \(score)"</span><span class="br">)</span></span>
+<span class="code-line">    <span class="kw">if</span> <span class="vr">score</span> <span class="op">>=</span> <span class="nm">60</span> <span class="br">{</span></span>
+<span class="code-line">        <span class="fn">print</span><span class="br">(</span><span class="st">"You passed! 🎉"</span><span class="br">)</span></span>
+<span class="code-line">    <span class="br">}</span></span>
+<span class="code-line"><span class="br">}</span> <span class="kw">else</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="st">"Score not recorded yet"</span><span class="br">)</span></span>
+<span class="code-line"><span class="br">}</span></span>
+      </div>
+    </div>
+    <div class="output-box" style="border-radius: 0 0 var(--radius-lg) var(--radius-lg); margin-bottom:32px;">
+      <div class="output-label">Console Output</div>
+      <div class="output-line">Your score is: 88</div>
+      <div class="output-line">You passed! 🎉</div>
+    </div>
+
+    <!-- Example 4 -->
+    <p style="color:var(--text-dim);font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:10px;">EXAMPLE 4 — Shorthand (same name binding)</p>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span class="code-title">example4_shorthand.swift</span>
+        <button class="copy-btn" onclick="copyCode(this)">⎘ Copy</button>
+      </div>
+      <div class="code-body">
+<span class="code-line"><span class="kw">var</span> <span class="vr">email</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="st">"student@school.ae"</span></span>
+<span class="code-line"> </span>
+<span class="code-line cm">// Swift shorthand: if let email { ... }</span>
+<span class="code-line cm">// The new safe variable has the SAME name as the optional</span>
+<span class="code-line-hl"><span class="kw">if</span> <span class="kw">let</span> <span class="vr">email</span> <span class="br">{</span>                        <span class="cm">// Swift 5.7+ shorthand</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="st">"Email found: \(email)"</span><span class="br">)</span></span>
+<span class="code-line"><span class="br">}</span> <span class="kw">else</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="st">"No email provided"</span><span class="br">)</span></span>
+<span class="code-line"><span class="br">}</span></span>
+      </div>
+    </div>
+    <div class="output-box" style="border-radius: 0 0 var(--radius-lg) var(--radius-lg); margin-bottom:32px;">
+      <div class="output-label">Console Output</div>
+      <div class="output-line">Email found: student@school.ae</div>
+    </div>
+
+    <!-- Example 5 -->
+    <p style="color:var(--text-dim);font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:10px;">EXAMPLE 5 — Multiple if let in one line</p>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span class="code-title">example5_multiple.swift</span>
+        <button class="copy-btn" onclick="copyCode(this)">⎘ Copy</button>
+      </div>
+      <div class="code-body">
+<span class="code-line"><span class="kw">var</span> <span class="vr">firstName</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="st">"Omar"</span></span>
+<span class="code-line"><span class="kw">var</span> <span class="vr">lastName</span><span class="op">:</span>  <span class="ty">String?</span> <span class="op">=</span> <span class="st">"Hassan"</span></span>
+<span class="code-line"> </span>
+<span class="code-line cm">// Unwrap BOTH at the same time — only runs if BOTH have values</span>
+<span class="code-line-hl"><span class="kw">if</span> <span class="kw">let</span> <span class="vr">first</span> <span class="op">=</span> <span class="vr">firstName</span><span class="op">,</span> <span class="kw">let</span> <span class="vr">last</span> <span class="op">=</span> <span class="vr">lastName</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="st">"Full name: \(first) \(last)"</span><span class="br">)</span></span>
+<span class="code-line"><span class="br">}</span> <span class="kw">else</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="st">"Missing name info"</span><span class="br">)</span></span>
+<span class="code-line"><span class="br">}</span></span>
+      </div>
+    </div>
+    <div class="output-box" style="border-radius: 0 0 var(--radius-lg) var(--radius-lg); margin-bottom:32px;">
+      <div class="output-label">Console Output</div>
+      <div class="output-line">Full name: Omar Hassan</div>
+    </div>
+
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════ S4: CONFUSION SPOTLIGHT ══════════════ -->
+  <section class="section" id="s4">
+    <div class="section-label">
+      <div class="section-num">4</div>
+      <h2 class="section-title">The #1 <span>Confusion</span> — Optional vs Value</h2>
+    </div>
+
+    <div class="confusion-banner">
+      <div class="confusion-tag">⚠ Common Mistake</div>
+      <h3>Printing an Optional Directly</h3>
+      <p>
+        When students first see an optional, they try to print it directly.
+        Swift does NOT give an error — but the output looks <strong>very strange</strong>.
+        This confuses many beginners.
+      </p>
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-col">
+        <div class="compare-label bad">❌ Wrong Way</div>
+        <div class="code-block" style="border-radius:0 0 var(--radius-lg) var(--radius-lg);">
+          <div class="code-body" style="padding:18px 20px;">
+<span class="code-line"><span class="kw">var</span> <span class="vr">city</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="st">"Dubai"</span></span>
+<span class="code-line"> </span>
+<span class="code-line cm">// ❌ Printing without unwrapping</span>
+<span class="code-line"><span class="fn">print</span><span class="br">(</span><span class="vr">city</span><span class="br">)</span></span>
+          </div>
+        </div>
+        <div class="output-box" style="margin-top:0;border-radius:0;margin-bottom:0;">
+          <div class="output-label">Output</div>
+          <div class="output-line warn">Optional("Dubai")</div>
+        </div>
+        <div style="background:var(--red-dim);border:1px solid rgba(244,112,103,.25);border-radius:0 0 var(--radius-lg) var(--radius-lg);padding:12px 16px;font-size:13px;color:var(--red);">
+          ⚠ This is NOT "Dubai" — it still has the Optional wrapper!
+        </div>
+      </div>
+
+      <div class="compare-col">
+        <div class="compare-label good">✅ Right Way</div>
+        <div class="code-block" style="border-radius:0 0 var(--radius-lg) var(--radius-lg);">
+          <div class="code-body" style="padding:18px 20px;">
+<span class="code-line"><span class="kw">var</span> <span class="vr">city</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="st">"Dubai"</span></span>
+<span class="code-line"> </span>
+<span class="code-line cm">// ✅ Unwrap first with if let</span>
+<span class="code-line"><span class="kw">if</span> <span class="kw">let</span> <span class="vr">safeCity</span> <span class="op">=</span> <span class="vr">city</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="vr">safeCity</span><span class="br">)</span></span>
+<span class="code-line"><span class="br">}</span></span>
+          </div>
+        </div>
+        <div class="output-box" style="margin-top:0;border-radius:0;margin-bottom:0;">
+          <div class="output-label">Output</div>
+          <div class="output-line">Dubai</div>
+        </div>
+        <div style="background:var(--green-dim);border:1px solid rgba(61,214,140,.25);border-radius:0 0 var(--radius-lg) var(--radius-lg);padding:12px 16px;font-size:13px;color:var(--green);">
+          ✅ Clean result — just "Dubai" without any wrapper!
+        </div>
+      </div>
+    </div>
+
+    <!-- Other confusions -->
+    <div class="concept-card card-amber" style="margin-top:24px;">
+      <div class="card-icon">⚠️</div>
+      <div class="card-title">Confusion #2 — nil is NOT zero!</div>
+      <div class="card-body">
+        <span class="pill pill-red">nil</span> means <strong>no value exists at all</strong>. 
+        <span class="pill pill-blue">0</span> means the number zero.
+        <span class="pill pill-green">""</span> means an empty string (a string with nothing in it).<br><br>
+        Example: A student has <strong>no test score</strong> = <code style="color:var(--red)">nil</code>.
+        A student scored <strong>zero</strong> on the test = <code style="color:var(--blue)">0</code>. These are DIFFERENT!
+      </div>
+    </div>
+
+    <div class="concept-card card-red" style="margin-top:16px;">
+      <div class="card-icon">🚨</div>
+      <div class="card-title">Confusion #3 — The safe variable only lives INSIDE if let</div>
+      <div class="card-body">
+        The new variable you create with <code style="color:var(--green)">if let</code>
+        only exists <strong>inside the curly braces { }</strong>. You cannot use it outside!
+      </div>
+    </div>
+
+    <div class="code-block" style="margin-top:16px;">
+      <div class="code-header">
+        <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+        <span class="code-title">scope_confusion.swift</span>
+        <button class="copy-btn" onclick="copyCode(this)">⎘ Copy</button>
+      </div>
+      <div class="code-body">
+<span class="code-line"><span class="kw">var</span> <span class="vr">password</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="st">"swift123"</span></span>
+<span class="code-line"> </span>
+<span class="code-line"><span class="kw">if</span> <span class="kw">let</span> <span class="vr">safePass</span> <span class="op">=</span> <span class="vr">password</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="vr">safePass</span><span class="br">)</span>    <span class="cm">// ✅ safePass exists here — inside { }</span></span>
+<span class="code-line"><span class="br">}</span></span>
+<span class="code-line"> </span>
+<span class="code-line"><span class="cm">// ❌ ERROR: safePass does not exist here — outside { }</span></span>
+<span class="code-line"><span class="cm">// print(safePass)   ← would be an error!</span></span>
+<span class="code-line"> </span>
+<span class="code-line cm">// ✅ Use the ORIGINAL optional after the block (it still exists)</span>
+<span class="code-line"><span class="fn">print</span><span class="br">(</span><span class="vr">password</span> <span class="op">??</span> <span class="st">"none"</span><span class="br">)</span>   <span class="cm">// ?? is another way (nil-coalescing)</span></span>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════ S5: PLAYGROUND ══════════════ -->
+  <section class="section" id="s5">
+    <div class="section-label">
+      <div class="section-num">5</div>
+      <h2 class="section-title">Interactive <span>Playground</span></h2>
+    </div>
+
+    <div class="playground">
+      <div class="playground-header">
+        <div class="playground-title">
+          🎮 if let Simulator
+          <span class="pg-tag">Interactive</span>
+        </div>
+        <span style="font-size:13px;color:var(--text-faint);">Try it yourself</span>
+      </div>
+      <div class="playground-body">
+        <p style="color:var(--text-dim);font-size:15px;margin-bottom:24px;">
+          Simulate what happens when you use <code style="color:var(--green)">if let</code> with different values.
+          Enter a value below or leave it empty (nil) to see the result.
+        </p>
+        <div class="pg-controls">
+          <div class="pg-field">
+            <label>Variable Name</label>
+            <input class="pg-input" id="pg-varname" value="userName" placeholder="e.g. userName" />
+          </div>
+          <div class="pg-field">
+            <label>Value (leave empty for nil)</label>
+            <input class="pg-input" id="pg-value" value="Sara" placeholder='Leave empty = nil' />
+          </div>
+          <button class="pg-run" onclick="runPlayground()">
+            ▶ Run Code
+          </button>
+        </div>
+
+        <!-- Generated code preview -->
+        <div style="margin-bottom:16px;">
+          <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);margin-bottom:8px;">Generated Code</div>
+          <div class="code-block" style="margin:0;opacity:1;transform:none;">
+            <div class="code-header">
+              <div class="code-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+              <span class="code-title">playground.swift</span>
+            </div>
+            <div class="code-body" id="pg-code-preview" style="font-size:13px;"></div>
+          </div>
+        </div>
+
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);margin-bottom:8px;">Console Output</div>
+        <div class="pg-output" id="pg-output">
+          <div style="color:var(--text-faint);font-size:13px;">Press "Run Code" to see the output...</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════ S6: QUIZ ══════════════ -->
+  <section class="section" id="s6">
+    <div class="section-label">
+      <div class="section-num">6</div>
+      <h2 class="section-title">Test Your <span>Knowledge</span></h2>
+    </div>
+
+    <div class="quiz-section">
+      <div class="quiz-header">
+        <div class="quiz-icon">🧠</div>
+        <div>
+          <h3>Swift Optionals Quiz</h3>
+          <p>5 questions · Choose the best answer for each</p>
+        </div>
+      </div>
+      <div class="quiz-body">
+
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress" style="width:20%"></div>
+        </div>
+
+        <!-- Q1 -->
+        <div class="quiz-question active" id="q1">
+          <div class="q-num">Question 1 of 5</div>
+          <div class="q-text">What does <code style="color:var(--blue)">nil</code> mean in Swift?</div>
+          <div class="q-options">
+            <button class="q-option" onclick="answer(this, false, 'q1')"><span class="opt-letter">A</span>The number zero (0)</button>
+            <button class="q-option" onclick="answer(this, false, 'q1')"><span class="opt-letter">B</span>An empty string ""</button>
+            <button class="q-option" onclick="answer(this, true,  'q1')"><span class="opt-letter">C</span>No value at all — the variable is empty</button>
+            <button class="q-option" onclick="answer(this, false, 'q1')"><span class="opt-letter">D</span>A special type of error</button>
+          </div>
+          <div class="q-explanation" id="q1-exp">
+            <strong>✅ Correct!</strong> <code>nil</code> means the variable has <strong>no value at all</strong>. It is not zero, not an empty string — it is the complete absence of a value.
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-question" id="q2">
+          <div class="q-num">Question 2 of 5</div>
+          <div class="q-text">Which of the following correctly declares an optional String?</div>
+          <div class="q-options">
+            <button class="q-option" onclick="answer(this, false, 'q2')"><span class="opt-letter">A</span><code>var name: String = nil</code></button>
+            <button class="q-option" onclick="answer(this, true,  'q2')"><span class="opt-letter">B</span><code>var name: String? = nil</code></button>
+            <button class="q-option" onclick="answer(this, false, 'q2')"><span class="opt-letter">C</span><code>var name: Optional = "Ali"</code></button>
+            <button class="q-option" onclick="answer(this, false, 'q2')"><span class="opt-letter">D</span><code>var? name: String = "Ali"</code></button>
+          </div>
+          <div class="q-explanation" id="q2-exp">
+            <strong>✅ Correct!</strong> We add <code>?</code> <em>after the type</em> to make it optional: <code>String?</code>. Only optional variables can hold <code>nil</code>.
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-question" id="q3">
+          <div class="q-num">Question 3 of 5</div>
+          <div class="q-text">Look at this code. What will it print?</div>
+          <div class="q-code">
+<span class="kw">var</span> <span class="vr">city</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="st">"Abu Dhabi"</span><br>
+<span class="fn">print</span><span class="br">(</span><span class="vr">city</span><span class="br">)</span>
+          </div>
+          <div class="q-options">
+            <button class="q-option" onclick="answer(this, false, 'q3')"><span class="opt-letter">A</span>Abu Dhabi</button>
+            <button class="q-option" onclick="answer(this, true,  'q3')"><span class="opt-letter">B</span>Optional("Abu Dhabi")</button>
+            <button class="q-option" onclick="answer(this, false, 'q3')"><span class="opt-letter">C</span>nil</button>
+            <button class="q-option" onclick="answer(this, false, 'q3')"><span class="opt-letter">D</span>Error: optional is not unwrapped</button>
+          </div>
+          <div class="q-explanation" id="q3-exp">
+            <strong>✅ Correct!</strong> Printing an optional directly shows <code>Optional("Abu Dhabi")</code> — not the clean value. This is the most common beginner confusion! You must use <code>if let</code> to unwrap it first.
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="quiz-question" id="q4">
+          <div class="q-num">Question 4 of 5</div>
+          <div class="q-text">What happens when the optional is <code style="color:var(--red)">nil</code> inside an <code style="color:var(--green)">if let</code>?</div>
+          <div class="q-code">
+<span class="kw">var</span> <span class="vr">score</span><span class="op">:</span> <span class="ty">Int?</span> <span class="op">=</span> <span class="ni">nil</span><br>
+<span class="kw">if</span> <span class="kw">let</span> <span class="vr">s</span> <span class="op">=</span> <span class="vr">score</span> <span class="br">{</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">print</span><span class="br">(</span><span class="st">"Score: \(s)"</span><span class="br">)</span><br>
+<span class="br">}</span> <span class="kw">else</span> <span class="br">{</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">print</span><span class="br">(</span><span class="st">"No score"</span><span class="br">)</span><br>
+<span class="br">}</span>
+          </div>
+          <div class="q-options">
+            <button class="q-option" onclick="answer(this, false, 'q4')"><span class="opt-letter">A</span>The app crashes</button>
+            <button class="q-option" onclick="answer(this, false, 'q4')"><span class="opt-letter">B</span>It prints "Score: nil"</button>
+            <button class="q-option" onclick="answer(this, true,  'q4')"><span class="opt-letter">C</span>It prints "No score" (the else block runs)</button>
+            <button class="q-option" onclick="answer(this, false, 'q4')"><span class="opt-letter">D</span>Nothing happens</button>
+          </div>
+          <div class="q-explanation" id="q4-exp">
+            <strong>✅ Correct!</strong> When the optional is <code>nil</code>, the <code>if let</code> block is skipped and the <code>else</code> block runs. The app does NOT crash — that is why <code>if let</code> is called <em>safe</em> unwrapping!
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="quiz-question" id="q5">
+          <div class="q-num">Question 5 of 5</div>
+          <div class="q-text">Where can you use the variable <code style="color:var(--green)">safeName</code> created by <code>if let</code>?</div>
+          <div class="q-code">
+<span class="kw">var</span> <span class="vr">name</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> <span class="st">"Fatima"</span><br>
+<span class="kw">if</span> <span class="kw">let</span> <span class="vr">safeName</span> <span class="op">=</span> <span class="vr">name</span> <span class="br">{</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// Block A — inside the { }</span><br>
+<span class="br">}</span><br>
+<span class="cm">// Block B — outside the { }</span>
+          </div>
+          <div class="q-options">
+            <button class="q-option" onclick="answer(this, true,  'q5')"><span class="opt-letter">A</span>Only inside Block A (inside the curly braces)</button>
+            <button class="q-option" onclick="answer(this, false, 'q5')"><span class="opt-letter">B</span>Only in Block B (outside)</button>
+            <button class="q-option" onclick="answer(this, false, 'q5')"><span class="opt-letter">C</span>Both Block A and Block B</button>
+            <button class="q-option" onclick="answer(this, false, 'q5')"><span class="opt-letter">D</span>It depends on the value</button>
+          </div>
+          <div class="q-explanation" id="q5-exp">
+            <strong>✅ Correct!</strong> The variable <code>safeName</code> only exists <em>inside</em> the <code>if let { }</code> block. Once you exit the braces, it is gone. This is called <strong>scope</strong>.
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div class="quiz-result" id="quiz-result">
+          <div class="result-emoji" id="result-emoji">🎉</div>
+          <div class="result-title" id="result-title">Great Job!</div>
+          <div class="result-score"><span id="result-score">0</span><span> / 5</span></div>
+          <div class="result-msg" id="result-msg">You're learning Swift optionals well!</div>
+          <button class="quiz-restart" onclick="restartQuiz()">↺ Try Again</button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="quiz-nav" id="quiz-nav">
+          <div class="quiz-progress" id="quiz-progress-text">Question 1 of 5</div>
+          <div style="display:flex;gap:10px;">
+            <button class="quiz-btn" id="quiz-prev" onclick="prevQ()" disabled>← Prev</button>
+            <button class="quiz-btn primary" id="quiz-next" onclick="nextQ()" disabled>Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════ S7: CHEAT SHEET ══════════════ -->
+  <section class="section" id="s7">
+    <div class="section-label">
+      <div class="section-num">7</div>
+      <h2 class="section-title">Quick <span>Cheat Sheet</span></h2>
+    </div>
+
+    <div class="cheat-grid">
+      <div class="cheat-card">
+        <div class="cheat-card-head blue">📝 Declaring</div>
+        <div class="cheat-body">
+          <span class="kw">var</span> x<span class="op">:</span> <span class="ty">String?</span><br>
+          <span class="kw">var</span> x<span class="op">:</span> <span class="ty">Int?</span> <span class="op">=</span> <span class="ni">nil</span><br>
+          <span class="kw">let</span> x<span class="op">:</span> <span class="ty">Bool?</span> <span class="op">=</span> <span class="kw">true</span><br>
+          <span class="kw">var</span> x<span class="op">:</span> <span class="ty">Double?</span> <span class="op">=</span> <span class="nm">3.14</span>
+        </div>
+      </div>
+      <div class="cheat-card">
+        <div class="cheat-card-head green">🔓 if let</div>
+        <div class="cheat-body">
+          <span class="kw">if</span> <span class="kw">let</span> safe <span class="op">=</span> x <span class="br">{</span><br>
+          &nbsp;&nbsp;<span class="cm">// use safe</span><br>
+          <span class="br">}</span> <span class="kw">else</span> <span class="br">{</span><br>
+          &nbsp;&nbsp;<span class="cm">// x was nil</span><br>
+          <span class="br">}</span>
+        </div>
+      </div>
+      <div class="cheat-card">
+        <div class="cheat-card-head purple">⚡ Shorthand</div>
+        <div class="cheat-body">
+          <span class="cm">// Same name (Swift 5.7+)</span><br>
+          <span class="kw">if</span> <span class="kw">let</span> x <span class="br">{</span><br>
+          &nbsp;&nbsp;<span class="fn">print</span><span class="br">(</span>x<span class="br">)</span><br>
+          <span class="br">}</span>
+        </div>
+      </div>
+      <div class="cheat-card">
+        <div class="cheat-card-head amber">🔗 Multi let</div>
+        <div class="cheat-body">
+          <span class="kw">if</span> <span class="kw">let</span> a <span class="op">=</span> x<span class="op">,</span><br>
+          &nbsp;&nbsp;<span class="kw">let</span> b <span class="op">=</span> y <span class="br">{</span><br>
+          &nbsp;&nbsp;<span class="cm">// both non-nil</span><br>
+          <span class="br">}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-card card-teal" style="margin-top:24px;">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Remember the 3 Golden Rules</div>
+      <div class="card-body">
+        <span class="pill pill-blue">Rule 1</span> Add <code>?</code> after the type to make it optional: <code>String?</code>, <code>Int?</code><br><br>
+        <span class="pill pill-green">Rule 2</span> Always use <code>if let</code> before using an optional value — never print it directly<br><br>
+        <span class="pill pill-amber">Rule 3</span> <code>nil</code> means NO VALUE — not zero, not empty string
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page-wrap -->
+
+<script>
+// ─── COPY CODE ────────────────────────────────────────────────────
+function copyCode(btn) {
+  const block = btn.closest('.code-block');
+  const text = block.querySelector('.code-body').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '⎘ Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ─── SCROLL OBSERVER ─────────────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+document.querySelectorAll('.concept-card, .code-block, .cheat-card, .section-label').forEach(el => {
+  observer.observe(el);
+});
+
+// ─── TOC ACTIVE ───────────────────────────────────────────────────
+const sections = ['s1','s2','s3','s4','s5','s6','s7'];
+const tocDots  = document.querySelectorAll('.toc-dot');
+
+function updateTOC() {
+  let active = 's1';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top < window.innerHeight * .5) active = id;
+  });
+  tocDots.forEach(dot => {
+    dot.classList.toggle('active', dot.dataset.section === active);
+  });
+}
+tocDots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    document.getElementById(dot.dataset.section)?.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+window.addEventListener('scroll', updateTOC, { passive: true });
+updateTOC();
+
+// ─── FAB ──────────────────────────────────────────────────────────
+const fab = document.getElementById('fab');
+window.addEventListener('scroll', () => {
+  fab.classList.toggle('show', window.scrollY > 400);
+}, { passive: true });
+
+// ─── PLAYGROUND ──────────────────────────────────────────────────
+function updateCodePreview() {
+  const varName = document.getElementById('pg-varname').value.trim() || 'myVar';
+  const val     = document.getElementById('pg-value').value.trim();
+  const isNil   = val === '';
+  const valStr  = isNil ? 'nil' : `"${val}"`;
+  const safeVar = 'safe' + varName.charAt(0).toUpperCase() + varName.slice(1);
+
+  document.getElementById('pg-code-preview').innerHTML = `
+<span class="code-line"><span class="kw">var</span> <span class="vr">${varName}</span><span class="op">:</span> <span class="ty">String?</span> <span class="op">=</span> ${isNil ? `<span class="ni">nil</span>` : `<span class="st">"${val}"</span>`}</span>
+<span class="code-line"> </span>
+<span class="code-line-hl"><span class="kw">if</span> <span class="kw">let</span> <span class="vr">${safeVar}</span> <span class="op">=</span> <span class="vr">${varName}</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="st">"Value found: \\(${safeVar})"</span><span class="br">)</span></span>
+<span class="code-line"><span class="br">}</span> <span class="kw">else</span> <span class="br">{</span></span>
+<span class="code-line">    <span class="fn">print</span><span class="br">(</span><span class="st">"No value — it is nil!"</span><span class="br">)</span></span>
+<span class="code-line"><span class="br">}</span></span>`;
+}
+
+function runPlayground() {
+  const varName = document.getElementById('pg-varname').value.trim() || 'myVar';
+  const val     = document.getElementById('pg-value').value.trim();
+  const isNil   = val === '';
+  const output  = document.getElementById('pg-output');
+
+  updateCodePreview();
+
+  const lines = [];
+
+  if (!isNil) {
+    lines.push({ type: 'info',    icon: '📦', msg: `${varName} = "${val}"  (not nil — has a value)` });
+    lines.push({ type: 'success', icon: '✅', msg: `if let runs! The unwrapped value is: "${val}"` });
+    lines.push({ type: 'success', icon: '▶',  msg: `Value found: ${val}` });
+  } else {
+    lines.push({ type: 'info',    icon: '📦', msg: `${varName} = nil  (no value)` });
+    lines.push({ type: 'warning', icon: '⚠',  msg: `if let is skipped — the optional is nil` });
+    lines.push({ type: 'warning', icon: '▶',  msg: `No value — it is nil!` });
+  }
+
+  output.innerHTML = '';
+  lines.forEach((ln, i) => {
+    const div = document.createElement('div');
+    div.className = `pg-output-line ${ln.type}`;
+    div.style.animationDelay = `${i * 120}ms`;
+    div.innerHTML = `<span class="icon">${ln.icon}</span><span class="msg">${ln.msg}</span>`;
+    output.appendChild(div);
+  });
+}
+
+// Init preview
+document.getElementById('pg-varname').addEventListener('input', updateCodePreview);
+document.getElementById('pg-value').addEventListener('input', updateCodePreview);
+updateCodePreview();
+
+// ─── QUIZ ─────────────────────────────────────────────────────────
+let currentQ  = 1;
+let score     = 0;
+let answered  = {};
+
+const totalQ = 5;
+
+function answer(btn, isCorrect, qId) {
+  if (answered[qId]) return; // already answered
+  answered[qId] = true;
+
+  // Lock all options
+  btn.closest('.q-options').querySelectorAll('.q-option').forEach(b => b.classList.add('locked'));
+
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  if (isCorrect) {
+    score++;
+  } else {
+    // Highlight correct answer
+    btn.closest('.q-options').querySelectorAll('.q-option').forEach(b => {
+      if (b !== btn && b.onclick.toString().includes('true')) b.classList.add('correct');
+    });
+  }
+
+  // Show explanation
+  const exp = document.getElementById(`${qId}-exp`);
+  if (exp) {
+    exp.classList.add('show', isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) {
+      exp.innerHTML = `<strong>Not quite.</strong> ${exp.innerHTML.replace('<strong>✅ Correct!</strong> ', '')}`;
+    }
+  }
+
+  // Enable next button
+  document.getElementById('quiz-next').disabled = false;
+}
+
+function nextQ() {
+  if (currentQ < totalQ) {
+    document.getElementById(`q${currentQ}`).classList.remove('active');
+    currentQ++;
+    document.getElementById(`q${currentQ}`).classList.add('active');
+    document.getElementById('quiz-prev').disabled = false;
+    document.getElementById('quiz-next').disabled = !answered[`q${currentQ}`];
+    document.getElementById('quiz-progress-text').textContent = `Question ${currentQ} of ${totalQ}`;
+    document.getElementById('quiz-progress').style.width = `${(currentQ / totalQ) * 100}%`;
+    if (currentQ === totalQ) document.getElementById('quiz-next').textContent = 'Finish ✓';
+  } else {
+    showResult();
+  }
+}
+
+function prevQ() {
+  if (currentQ > 1) {
+    document.getElementById(`q${currentQ}`).classList.remove('active');
+    currentQ--;
+    document.getElementById(`q${currentQ}`).classList.add('active');
+    document.getElementById('quiz-prev').disabled = currentQ === 1;
+    document.getElementById('quiz-next').disabled = !answered[`q${currentQ}`];
+    document.getElementById('quiz-next').textContent = 'Next →';
+    document.getElementById('quiz-progress-text').textContent = `Question ${currentQ} of ${totalQ}`;
+    document.getElementById('quiz-progress').style.width = `${(currentQ / totalQ) * 100}%`;
+  }
+}
+
+function showResult() {
+  document.getElementById(`q${currentQ}`).classList.remove('active');
+  document.getElementById('quiz-nav').style.display = 'none';
+  document.getElementById('quiz-progress').style.width = '100%';
+
+  const result = document.getElementById('quiz-result');
+  result.classList.add('show');
+
+  const pct = score / totalQ;
+  let emoji, title, msg;
+  if      (pct === 1)   { emoji='🏆'; title='Perfect Score!';      msg='Outstanding! You understand Swift Optionals very well!'; }
+  else if (pct >= 0.8)  { emoji='🎉'; title='Excellent!';          msg='Great job! You have a solid understanding of optionals.'; }
+  else if (pct >= 0.6)  { emoji='👍'; title='Good Work!';          msg='You are on the right track. Review the examples and try again!'; }
+  else if (pct >= 0.4)  { emoji='📚'; title='Keep Practicing!';    msg='Read through the examples again and retry — you can do it!'; }
+  else                  { emoji='💪'; title='Don\'t Give Up!';      msg='Optionals take practice. Go back to the examples and try again!'; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-score').textContent = score;
+  document.getElementById('result-msg').textContent   = msg;
+}
+
+function restartQuiz() {
+  score = 0; currentQ = 1; answered = {};
+  document.getElementById('quiz-result').classList.remove('show');
+  document.getElementById('quiz-nav').style.display = '';
+  document.getElementById('quiz-next').textContent = 'Next →';
+  document.getElementById('quiz-next').disabled = true;
+  document.getElementById('quiz-prev').disabled = true;
+  document.getElementById('quiz-progress').style.width = '20%';
+  document.getElementById('quiz-progress-text').textContent = 'Question 1 of 5';
+
+  for (let i = 1; i <= totalQ; i++) {
+    const q = document.getElementById(`q${i}`);
+    q.classList.remove('active');
+    q.querySelectorAll('.q-option').forEach(b => {
+      b.classList.remove('correct','wrong','locked');
+    });
+    const exp = document.getElementById(`q${i}-exp`);
+    if (exp) exp.classList.remove('show','correct','wrong');
+  }
+  document.getElementById('q1').classList.add('active');
+}
+
+// ─── STAGGER CHEAT CARDS ─────────────────────────────────────────
+const cheatObs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.cheat-card').forEach(el => cheatObs.observe(el));
+</script>
+</body>
+</html>
